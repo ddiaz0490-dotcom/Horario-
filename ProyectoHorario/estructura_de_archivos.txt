@@ -1,0 +1,15 @@
+horario_app/
+├── index.html              # Página principal
+├── manifest.json           # Configuración PWA
+├── sw.js                   # Service Worker (offline)
+├── css/
+│   ├── styles.css         # Estilos principales
+│   └── mobile.css         # Estilos móviles
+├── js/
+│   ├── app.js             # Lógica principal
+│   ├── db.js              # Base de datos IndexedDB
+│   ├── export.js          # Exportación a Excel
+│   └── validation.js      # Validación de reglas
+└── assets/
+    ├── icon-192.png       # Icono app
+    └── icon-512.png       # Icono app grande

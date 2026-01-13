@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horario de Turnos</title>
+    <meta name="description" content="Aplicación para gestionar horarios de turnos">
+    
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#366092">
+    
+    <!-- Iconos -->
+    <link rel="icon" href="assets/icon-192.png">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    
+    <!-- Estilos -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/mobile.css" media="screen and (max-width: 768px)">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navegación -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Horario Turnos</span>
+            </div>
+            <div class="nav-buttons">
+                <button id="btn-save" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Guardar
+                </button>
+                <button id="btn-export" class="btn btn-success">
+                    <i class="fas fa-file-excel"></i> Exportar
+                </button>
+                <button id="btn-add" class="btn btn-info">
+                    <i class="fas fa-user-plus"></i> Agregar
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenido principal -->
+    <main class="container">
+        <!-- Panel de control -->
+        <div class="control-panel">
+            <div class="stats">
+                <div class="stat-card">
+                    <span class="stat-label">Total</span>
+                    <span class="stat-value" id="total-employees">26</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Trabajando</span>
+                    <span class="stat-value" id="working-today">17</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Vacaciones</span>
+                    <span class="stat-value" id="vacations-today">1</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Alertas</span>
+                    <span class="stat-value alert" id="alerts-count">0</span>
+                </div>
+            </div>
+            
+            <div class="filters">
+                <select id="filter-category" class="filter-select">
+                    <option value="all">Todas las categorías</option>
+                    <option value="jefe">Jefes de Patio</option>
+                    <option value="admin">Administrativos</option>
+                    <option value="operativo">Operativos</option>
+                </select>
+                
+                <select id="filter-turn" class="filter-select">
+                    <option value="all">Todos los turnos</option>
+                    <option value="1">Turno 1 (6am-2pm)</option>
+                    <option value="2">Turno 2 (2pm-10pm)</option>
+                    <option value="3">Turno 3 (10pm-6am)</option>
+                    <option value="A">Administrativo</option>
+                    <option value="V">Vacaciones</option>
+                    <option value="0">Descanso</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Tabla de horario -->
+        <div class="table-container">
+            <div class="table-header">
+                <h3><i class="fas fa-table"></i> Horario - 15 Días</h3>
+                <div class="table-actions">
+                    <button id="btn-prev" class="btn btn-sm"><i class="fas fa-chevron-left"></i></button>
+                    <span id="current-period">Semana 1-3</span>
+                    <button id="btn-next" class="btn btn-sm"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table id="schedule-table" class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <th>Tipo</th>
+                            <!-- Días se generan dinámicamente -->
+                            <th>D1<br>Lun</th>
+                            <th>D2<br>Mar</th>
+                            <th>D3<br>Mié</th>
+                            <th>D4<br>Jue</th>
+                            <th>D5<br>Vie</th>
+                            <th>D6<br>Sáb</th>
+                            <th>D7<br>Dom</th>
+                            <!-- ... hasta D15 -->
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Los datos se cargan con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Panel de validación -->
+        <div class="validation-panel">
+            <h3><i class="fas fa-check-circle"></i> Validación de Reglas</h3>
+            <div id="validation-list">
+                <!-- Las validaciones se cargan aquí -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal para editar empleado -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Empleado</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="employee-form">
+                    <div class="form-group">
+                        <label for="emp-id">ID:</label>
+                        <input type="text" id="emp-id" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="emp-name">Nombre:</label>
+                        <input type="text" id="emp-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="emp-category">Categoría:</label>
+                        <select id="emp-category" required>
+                            <option value="jefe">Jefe de Patio</option>
+                            <option value="admin">Administrativo</option>
+                            <option value="operativo">Operativo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="emp-type">Tipo:</label>
+                        <select id="emp-type" required>
+                            <option value="jefe">Jefe</option>
+                            <option value="admin">Admin</option>
+                            <option value="medico">Médico</option>
+                            <option value="estudiante">Estudiante</option>
+                            <option value="comodin">Comodín</option>
+                            <option value="normal">Normal</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Asignaciones (15 días):</label>
+                        <div id="day-assignments">
+                            <!-- Se generan 15 campos -->
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close-modal">Cancelar</button>
+                <button type="submit" form="employee-form" class="btn btn-primary">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Horario de Turnos v1.0 • <span id="last-save">Último guardado: --</span></p>
+        <p class="app-status">
+            <span id="connection-status"><i class="fas fa-wifi"></i> En línea</span>
+            <span id="data-status"><i class="fas fa-database"></i> Datos locales</span>
+        </p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/db.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/export.js"></script>
+    <script src="js/app.js"></script>
+    
+    <!-- SheetJS para exportar a Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
+</body>
+</html>
